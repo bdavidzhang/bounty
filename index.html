@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeBounty</title>
+    <style>
+        body {
+            font-family: Verdana, Geneva, sans-serif;
+            font-size: 10pt;
+            margin: 0;
+            padding: 0;
+            background-color: #f6f6ef;
+        }
+
+        .header {
+            background-color: #a47864;
+            padding: 2px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            padding: 4px;
+        }
+
+        .logo {
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 20px;
+        }
+
+        .nav {
+            color: white;
+            font-size: 10pt;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 10px;
+        }
+
+        .nav a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-section {
+            margin-left: auto;
+            color: white;
+            font-size: 9pt;
+        }
+
+        .auth-section a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .auth-section a:hover {
+            text-decoration: underline;
+        }
+
+        .main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .bounty-list {
+            background: white;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .bounty-item {
+            border-bottom: 1px solid #ddd;
+        }
+
+        .bounty-rank {
+            color: #828282;
+            font-size: 10pt;
+            text-align: right;
+            padding: 5px 10px;
+            width: 30px;
+        }
+
+        .bounty-content {
+            padding: 5px 0;
+        }
+
+        .bounty-title {
+            font-size: 10pt;
+            line-height: 12pt;
+            margin-bottom: 2px;
+        }
+
+        .bounty-title a {
+            color: #000;
+            text-decoration: none;
+        }
+
+        .bounty-title a:hover {
+            text-decoration: underline;
+        }
+
+        .bounty-meta {
+            font-size: 8pt;
+            color: #828282;
+            line-height: 10pt;
+        }
+
+        .bounty-meta a {
+            color: #828282;
+            text-decoration: none;
+        }
+
+        .bounty-meta a:hover {
+            text-decoration: underline;
+        }
+
+        .price {
+            color: #a47864;
+            font-weight: bold;
+        }
+
+        .tags {
+            color: #a47864;
+        }
+
+        .login-form, .post-form {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            max-width: 400px;
+        }
+
+        .form-row {
+            margin-bottom: 10px;
+        }
+
+        .form-row label {
+            display: inline-block;
+            width: 80px;
+            font-size: 10pt;
+        }
+
+        .form-row input, .form-row textarea, .form-row select {
+            font-family: monospace;
+            font-size: 10pt;
+            padding: 2px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+
+        .form-row textarea {
+            height: 80px;
+        }
+
+        .submit-btn {
+            background: #a47864;
+            color: white;
+            padding: 4px 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 10pt;
+        }
+
+        .submit-btn:hover {
+            background: #8d6450;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .post-link {
+            margin: 20px 0;
+            font-size: 10pt;
+        }
+
+        .post-link a {
+            color: #a47864;
+            text-decoration: none;
+        }
+
+        .post-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">CodeBounty</div>
+            <div class="nav">
+                <a href="#" onclick="showBounties()">top</a> |
+                <a href="#" onclick="showNewBountyForm()">submit</a>
+            </div>
+            <div class="auth-section">
+                <span id="auth-status">
+                    <a href="#" onclick="showLoginForm()">login</a>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div id="bounty-section">
+            <table class="bounty-list" id="bounty-list">
+            </table>
+        </div>
+
+        <div id="login-section" class="hidden">
+            <div class="login-form">
+                <h3>Login</h3>
+                <form id="login-form">
+                    <div class="form-row">
+                        <label>username:</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-row">
+                        <label>password:</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <div class="form-row">
+                        <button type="submit" class="submit-btn">login</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="post-section" class="hidden">
+            <div class="post-form">
+                <h3>Submit Bounty</h3>
+                <form id="bounty-form">
+                    <div class="form-row">
+                        <label>title:</label>
+                        <input type="text" id="bounty-title" required>
+                    </div>
+                    <div class="form-row">
+                        <label>budget:</label>
+                        <input type="number" id="bounty-budget" min="50" required>
+                    </div>
+                    <div class="form-row">
+                        <label>tags:</label>
+                        <input type="text" id="bounty-tags" placeholder="javascript, react, api">
+                    </div>
+                    <div class="form-row">
+                        <label>text:</label>
+                        <textarea id="bounty-description" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <button type="submit" class="submit-btn">submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample bounty data
+        let bounties = [
+            {
+                id: 1,
+                title: "AI-Powered Code Review Tool",
+                description: "Develop a tool that uses AI to automatically review code for bugs, security vulnerabilities, and best practices violations.",
+                budget: 3500,
+                tags: ["AI", "Code Review", "Python"],
+                client: "DevSecure",
+                posted: "5 hours ago",
+                rank: 1
+            },
+            {
+                id: 2,
+                title: "E-commerce Product Recommendation Engine",
+                description: "Build a machine learning-powered recommendation system for an e-commerce platform.",
+                budget: 2500,
+                tags: ["Python", "ML", "API"],
+                client: "TechCorp",
+                posted: "1 day ago",
+                rank: 2
+            },
+            {
+                id: 3,
+                title: "Mobile-First Analytics Dashboard",
+                description: "Create a responsive dashboard that displays real-time analytics data with interactive charts.",
+                budget: 1800,
+                tags: ["React", "Dashboard", "Mobile"],
+                client: "DataViz",
+                posted: "2 days ago",
+                rank: 3
+            },
+            {
+                id: 4,
+                title: "Docker Containerization for Microservices",
+                description: "Containerize existing Node.js microservices architecture with Docker and Kubernetes.",
+                budget: 1200,
+                tags: ["Docker", "Kubernetes", "DevOps"],
+                client: "CloudTech",
+                posted: "3 days ago",
+                rank: 4
+            }
+        ];
+
+        let currentUser = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBounties();
+        });
+
+        function loadBounties() {
+            const bountyList = document.getElementById('bounty-list');
+            bountyList.innerHTML = '';
+
+            // Sort bounties by budget (highest first) for ranking
+            const sortedBounties = [...bounties].sort((a, b) => b.budget - a.budget);
+            
+            sortedBounties.forEach((bounty, index) => {
+                const row = document.createElement('tr');
+                row.className = 'bounty-item';
+                
+                const tagsText = bounty.tags.join(', ');
+                
+                row.innerHTML = `
+                    <td class="bounty-rank">${index + 1}.</td>
+                    <td class="bounty-content">
+                        <div class="bounty-title">
+                            <a href="#" onclick="showBountyDetails(${bounty.id})">${bounty.title}</a>
+                        </div>
+                        <div class="bounty-meta">
+                            <span class="price">$${bounty.budget}</span> | 
+                            <span class="tags">${tagsText}</span> | 
+                            by ${bounty.client} ${bounty.posted}
+                        </div>
+                    </td>
+                `;
+                
+                bountyList.appendChild(row);
+            });
+        }
+
+        function showBountyDetails(bountyId) {
+            const bounty = bounties.find(b => b.id === bountyId);
+            if (bounty) {
+                alert(`${bounty.title}\n\nBudget: $${bounty.budget}\nTags: ${bounty.tags.join(', ')}\n\n${bounty.description}\n\nPosted by ${bounty.client} ${bounty.posted}`);
+            }
+        }
+
+        function showBounties() {
+            document.getElementById('bounty-section').classList.remove('hidden');
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('post-section').classList.add('hidden');
+        }
+
+        function showLoginForm() {
+            if (currentUser) {
+                // Logout
+                currentUser = null;
+                updateAuthStatus();
+                showBounties();
+            } else {
+                // Show login form
+                document.getElementById('bounty-section').classList.add('hidden');
+                document.getElementById('login-section').classList.remove('hidden');
+                document.getElementById('post-section').classList.add('hidden');
+            }
+        }
+
+        function showNewBountyForm() {
+            if (!currentUser) {
+                alert('Please login to submit a bounty.');
+                showLoginForm();
+                return;
+            }
+            
+            document.getElementById('bounty-section').classList.add('hidden');
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('post-section').classList.remove('hidden');
+        }
+
+        function updateAuthStatus() {
+            const authStatus = document.getElementById('auth-status');
+            if (currentUser) {
+                authStatus.innerHTML = `${currentUser} | <a href="#" onclick="showLoginForm()">logout</a>`;
+            } else {
+                authStatus.innerHTML = '<a href="#" onclick="showLoginForm()">login</a>';
+            }
+        }
+
+        // Handle login form
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple demo authentication
+            if (username && password) {
+                currentUser = username;
+                updateAuthStatus();
+                showBounties();
+                
+                // Clear form
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            }
+        });
+
+        // Handle bounty form
+        document.getElementById('bounty-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('bounty-title').value;
+            const budget = parseInt(document.getElementById('bounty-budget').value);
+            const tags = document.getElementById('bounty-tags').value.split(',').map(tag => tag.trim()).filter(tag => tag);
+            const description = document.getElementById('bounty-description').value;
+            
+            const newBounty = {
+                id: bounties.length + 1,
+                title: title,
+                description: description,
+                budget: budget,
+                tags: tags,
+                client: currentUser,
+                posted: "just now",
+                rank: bounties.length + 1
+            };
+            
+            bounties.unshift(newBounty);
+            loadBounties();
+            showBounties();
+            
+            // Clear form
+            document.getElementById('bounty-form').reset();
+        });
+    </script>
+</body>
+</html>
