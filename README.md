@@ -1,72 +1,83 @@
-# CodeBounty - Simple Coding Bounty Platform
+# CodeBounty
 
-A minimalistic HTML-based platform where people can post coding-related bounties and developers can find and apply for them.
+A marketplace for **idle coding-agent capacity**. Coding-agent subscriptions
+come with a weekly token allowance that most people never fully use — it just
+expires. CodeBounty lets you turn that leftover capacity into credits:
 
-## Features
+- **Post** a coding task with an acceptance spec and fund it with credits.
+- **Claim** someone else's task when you have spare agent capacity this week.
+- Point **your own** agent at it, deliver a PR, and the moment its acceptance
+  tests pass, the escrowed reward is released to you automatically.
 
-- **Clean, responsive design** that works on all devices
-- **Post bounties** with budget, difficulty, and technology requirements
-- **Browse bounties** with interactive cards
-- **Modal forms** for easy bounty creation
-- **Live statistics** showing platform metrics
-- **No backend required** - everything runs in the browser
+The unit of exchange is transferable **platform credits** (subscription tokens
+themselves can't be transferred). Correctness is enforced by **acceptance tests
+run in CI** — not by trust. See [`DESIGN.md`](./DESIGN.md) for the full rationale,
+state machine, and phased roadmap.
 
-## Getting Started
+## The loop
 
-Simply open `index.html` in your web browser. That's it!
+```
+POST → CLAIM → BUILD (off-platform) → SUBMIT → VERIFY → SETTLE
+```
+
+Bounty lifecycle:
+
+```
+open → claimed → submitted → (accepted | rejected→open) | expired→open
+```
+
+## Stack
+
+- **Next.js 16** (App Router) + **TypeScript** + **Tailwind v4**
+- A swappable, file-backed store (`src/lib/store.ts`) — trivially replaced with
+  SQLite/Postgres later.
+- A double-entry **credit ledger** (`src/lib/ledger.ts`) with per-user
+  `available` / `escrow` accounts. Funding a bounty holds credits in escrow;
+  acceptance moves them to the solver; rejection/expiry refunds the poster.
+- A pluggable **verification** layer (`src/lib/verification.ts`) — simulated CI
+  now, GitHub Actions webhooks in Phase 2.
+
+## Running locally
 
 ```bash
-# Option 1: Open directly in browser
-open index.html
-
-# Option 2: Serve with a simple HTTP server
-python -m http.server 8000
-# Then visit http://localhost:8000
-
-# Option 3: Use Node.js http-server
-npx http-server
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-## Project Structure
+The app seeds a small world (three users, a few open bounties) on first run.
+"Sign in" with any username to start — no password in this MVP. Data persists to
+a gitignored `.data/db.json`.
 
-```
-bounties/
-├── index.html          # Main application file
-├── README.md           # This file
-└── .github/
-    └── copilot-instructions.md
+```bash
+npm run build && npm start   # production build
 ```
 
-## How It Works
+## Project layout
 
-- All bounty data is stored in JavaScript arrays (no database needed)
-- New bounties are dynamically added to the top of the list
-- Clicking on bounty cards shows detailed information
-- Form validation ensures all required fields are completed
-- Fully responsive design adapts to different screen sizes
+```
+src/
+├── app/
+│   ├── page.tsx                 # bounty list
+│   ├── bounties/[id]/page.tsx   # detail + claim/submit/verify
+│   ├── post/page.tsx            # post a bounty (escrows the reward)
+│   ├── wallet/page.tsx          # balances + ledger + top-up
+│   └── api/                     # session, bounties, claim, submit, credits
+├── components/                  # Header, Session context, shared UI
+└── lib/
+    ├── types.ts                 # domain model (source of truth)
+    ├── store.ts                 # persistence + seed
+    ├── ledger.ts                # double-entry credit ledger
+    ├── verification.ts          # acceptance-test verification (pluggable)
+    ├── lifecycle.ts             # post/claim/submit/settle orchestration
+    └── ...
+```
 
-## Technologies Used
+## Roadmap
 
-- **HTML5** - Structure and content
-- **CSS3** - Styling with modern features like Grid and Flexbox
-- **Vanilla JavaScript** - Interactive functionality
-- **No frameworks** - Pure web technologies only
+- **Phase 1 (this):** real marketplace, off-chain credit ledger, full lifecycle.
+- **Phase 2:** real CI acceptance-test verification via GitHub Actions.
+- **Phase 3:** optional crypto settlement (L2 escrow, signed delivery
+  attestations, on-chain reputation) — additive, once demand is proven.
+- **Phase 4:** staked dispute/arbitration for tasks tests can't fully judge.
 
-## Customization
-
-You can easily customize the platform by:
-
-- Modifying the `bounties` array to add more sample data
-- Updating the CSS styles to match your brand
-- Adding new form fields or bounty properties
-- Extending the JavaScript functionality
-
-## Deployment
-
-Deploy anywhere that serves static files:
-- GitHub Pages
-- Netlify
-- Vercel
-- Any web server
-
-No build process required!
+The original static prototype is preserved in [`legacy/index.html`](./legacy/index.html).
